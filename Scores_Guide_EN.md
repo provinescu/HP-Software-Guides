@@ -2,7 +2,6 @@
 
 **Command Score Editor and Player for HP Software**  
 **SuperCollider class:** `Scores`  
-**Code author:** Hervé Provini
 
 ## 1. Overview
 
@@ -346,69 +345,6 @@ An unknown target or command prints:
 Bad or Unknow Command
 ```
 
-## 16. Important Technical Findings
-
-### A. `netScoreAddr` Initialization
-
-The code builds the destination collection with `netScoreAddr = netScoreAddr.add(...)`, without an explicit initialization in the visible class. This idiom may depend on the behavior of `add` on the initial object in the installed SuperCollider version. To make the intended mutable collection explicit, use:
-
-```supercollider
-netScoreAddr = List.new;
-```
-
-before the first `add`.
-
-### B. Duplicate Variable Declarations
-
-`flagManualPlaying` and `startsysteme` appear twice in the `var` declaration. Remove the duplicates to clarify the class definition.
-
-### C. Repeated `routineScore.value(scorePlaying)` Calls
-
-The start and stop code reevaluates `routineScore.value(scorePlaying)` several times. Because that function already ends with `Tdef(\ScorePlay).play`, every evaluation may start the task before the subsequent `stop`, `clear`, `reset`, or `play`. Direct control is safer:
-
-```supercollider
-Tdef(\ScorePlay).stop.clear;
-```
-
-### D. Text Interpretation Security
-
-`interpret` executes SuperCollider code. Load score files only from trusted sources. Publicly distributed scores should ideally be validated as data structures before execution.
-
-### E. Score-Length Limit
-
-Start/End controls are limited to `0..100`, although a score may contain more than 101 steps. Update their `ControlSpec` dynamically after loading for longer scores.
-
-
-### G. Constructor `path` Is Not Applied to `pathScore`
-
-`init { arg path; ... this.edit; }` receives the path, but `edit` does not use it, and `pathScore` is assigned only by the `f` shortcut. The original guide assumption has therefore been corrected: **select the folder before using numbered `o` or `v` shortcuts**, unless the class is changed as follows:
-
-```supercollider
-init { |path|
-    pathScore = path.standardizePath;
-    // ...
-    this.edit;
-}
-```
-
-### H. Automatic Current-Step Display Is Offset
-
-The Tdef player displays `(items - 1)` while `pos = items`. The first step may therefore appear as `Score: -1 ...`. Use `pos` or `items` to correct the display without changing playback:
-
-```supercollider
-wScore.view.children.at(12).string_(
-    "Score: " ++ pos.asString ++ " " ++ scorePlaying.at(pos)
-);
-```
-
-### I. `Init Scores` Does Not Refresh Start/End
-
-The code that recalculates `items`, `startItems`, `stopItems`, and the two number fields is commented out in the `validScore` action. After editing or pasting a score and clicking **Init Scores**, use **Init Val** to refresh the playback range, or restore that block in the class.
-
-### F. Widget-Index Coupling
-
-The interface frequently uses `wScore.view.children.at(n)`. Reordering widget creation may break shortcuts, the Current display, or Start/End/BPM controls. Named widget references are safer.
-
 ## 17. Troubleshooting
 
 | Symptom | Likely cause | Solution |
@@ -423,23 +359,6 @@ The interface frequently uses `wScore.view.children.at(n)`. Reordering widget cr
 | Numbered files not found | Case or folder mismatch | Check `scoreN`/`ScoreN` and `pathScore`. |
 | Command rejected | Unknown target or command | Use the exact documented symbols. |
 | Ambiguous network-list construction | Collection is not explicitly initialized | Add `netScoreAddr = List.new` to make the type and intention explicit. |
-
-## 18. Recommended GitHub Layout
-
-```text
-Scores/
-├── Classes/
-│   └── Scores.sc
-├── scores/
-│   ├── score01.scd
-│   ├── score02.scd
-│   └── examples/
-├── docs/
-│   ├── Scores_Guide_FR.md
-│   └── Scores_Guide_EN.md
-├── README.md
-└── LICENSE
-```
 
 ## 19. Operational Summary
 
