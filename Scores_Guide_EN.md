@@ -115,7 +115,7 @@ The player enforces a minimum of `0.0417` seconds, or roughly 24 events per seco
 
 ### Case-Sensitivity Note
 
-Symbols are case-sensitive. A shortcut comment contains `wekRobotTR`, but the parser accepts `wekrobotTR`. Use the parser form:
+Symbols are case-sensitive. Use the parser form:
 
 ```supercollider
 'wekrobotTR'
